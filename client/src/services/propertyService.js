@@ -64,20 +64,37 @@ async function convertToFile(val, filename = "image.jpg") {
     let url = trimmed;
     if (url.includes("/storage/")) {
       url = url.substring(url.indexOf("/storage/"));
-    } else if (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("data:")) {
+    } else if (
+      !url.startsWith("http://") &&
+      !url.startsWith("https://") &&
+      !url.startsWith("data:")
+    ) {
       const cleanPath = url.replace(/^\/+/, "");
       url = `/storage/${cleanPath}`;
     }
 
-    if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) {
+    if (
+      url.startsWith("http://") ||
+      url.startsWith("https://") ||
+      url.startsWith("/")
+    ) {
       try {
         const res = await fetch(url);
         if (res.ok) {
           const blob = await res.blob();
           if (blob && blob.size > 0) {
-            const type = blob.type && blob.type.startsWith("image/") ? blob.type : "image/jpeg";
-            const ext = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
-            const safeName = filename.includes(".") ? filename : `${filename}.${ext}`;
+            const type =
+              blob.type && blob.type.startsWith("image/")
+                ? blob.type
+                : "image/jpeg";
+            const ext = type.includes("png")
+              ? "png"
+              : type.includes("webp")
+                ? "webp"
+                : "jpg";
+            const safeName = filename.includes(".")
+              ? filename
+              : `${filename}.${ext}`;
             return new File([blob], safeName, { type });
           }
         }
@@ -102,7 +119,8 @@ export const formatProperty = (item) => {
     const parsed = parseFloat(clean.replace(/[^0-9.]/g, ""));
     if (!isNaN(parsed)) {
       if (clean.includes("cr")) numPrice = parsed * 10000000;
-      else if (clean.includes("lac") || clean.includes("l")) numPrice = parsed * 100000;
+      else if (clean.includes("lac") || clean.includes("l"))
+        numPrice = parsed * 100000;
       else numPrice = parsed;
     }
   }
@@ -112,7 +130,11 @@ export const formatProperty = (item) => {
   }
 
   let formattedPrice = "Price on Request";
-  if (typeof item.price === "string" && item.price.trim() && isNaN(Number(item.price.replace(/[^0-9.]/g, "")))) {
+  if (
+    typeof item.price === "string" &&
+    item.price.trim() &&
+    isNaN(Number(item.price.replace(/[^0-9.]/g, "")))
+  ) {
     formattedPrice = item.price.trim();
   }
   if (numPrice >= 10000000) {
@@ -128,7 +150,11 @@ export const formatProperty = (item) => {
     if (typeof img !== "string") return "";
     const trimmed = img.trim();
     if (!trimmed) return villa1;
-    if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:")) {
+    if (
+      trimmed.startsWith("http://") ||
+      trimmed.startsWith("https://") ||
+      trimmed.startsWith("data:")
+    ) {
       return trimmed;
     }
     const lower = trimmed.toLowerCase();
@@ -155,21 +181,42 @@ export const formatProperty = (item) => {
     gallery = item.gallery_images.map(resolveImage);
   } else if (Array.isArray(item.images) && item.images.length > 0) {
     gallery = item.images.map(resolveImage);
-  } else if (typeof item.gallery_images === "string" && item.gallery_images.trim()) {
+  } else if (
+    typeof item.gallery_images === "string" &&
+    item.gallery_images.trim()
+  ) {
     try {
       const parsed = JSON.parse(item.gallery_images);
       if (Array.isArray(parsed)) gallery = parsed.map(resolveImage);
-      else gallery = item.gallery_images.split("\n").map((s) => s.trim()).filter(Boolean).map(resolveImage);
+      else
+        gallery = item.gallery_images
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map(resolveImage);
     } catch {
-      gallery = item.gallery_images.split(/[\n,]/).map((s) => s.trim()).filter(Boolean).map(resolveImage);
+      gallery = item.gallery_images
+        .split(/[\n,]/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map(resolveImage);
     }
   } else if (typeof item.images === "string" && item.images.trim()) {
     try {
       const parsed = JSON.parse(item.images);
       if (Array.isArray(parsed)) gallery = parsed.map(resolveImage);
-      else gallery = item.images.split("\n").map((s) => s.trim()).filter(Boolean).map(resolveImage);
+      else
+        gallery = item.images
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map(resolveImage);
     } catch {
-      gallery = item.images.split(/[\n,]/).map((s) => s.trim()).filter(Boolean).map(resolveImage);
+      gallery = item.images
+        .split(/[\n,]/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map(resolveImage);
     }
   }
 
@@ -179,41 +226,66 @@ export const formatProperty = (item) => {
       typeof g === "string" &&
       g.trim().length > 0 &&
       g !== coverImg &&
-      !g.includes("cover_synced")
+      !g.includes("cover_synced"),
   );
   gallery = Array.from(new Set(gallery));
 
   const rawAmenities = Array.isArray(item.amenities)
     ? item.amenities
     : typeof item.amenities === "string" && item.amenities.trim()
-    ? (() => {
-        try {
-          const parsed = JSON.parse(item.amenities);
-          return Array.isArray(parsed) ? parsed : item.amenities.split(",").map((s) => s.trim()).filter(Boolean);
-        } catch {
-          return item.amenities.split(",").map((s) => s.trim()).filter(Boolean);
-        }
-      })()
-    : [];
+      ? (() => {
+          try {
+            const parsed = JSON.parse(item.amenities);
+            return Array.isArray(parsed)
+              ? parsed
+              : item.amenities
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean);
+          } catch {
+            return item.amenities
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean);
+          }
+        })()
+      : [];
+
+  const rawListDescription = Array.isArray(item.list_description)
+    ? item.list_description
+    : typeof item.list_description === "string" && item.list_description.trim()
+      ? (() => {
+          try {
+            const parsed = JSON.parse(item.list_description);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
+        })()
+      : [];
 
   const rawNearby = Array.isArray(item.nearby_places)
     ? item.nearby_places
     : typeof item.nearby_places === "string" && item.nearby_places.trim()
-    ? (() => {
-        try {
-          const parsed = JSON.parse(item.nearby_places);
-          return Array.isArray(parsed) ? parsed : [];
-        } catch {
-          return [];
-        }
-      })()
-    : [];
+      ? (() => {
+          try {
+            const parsed = JSON.parse(item.nearby_places);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
+        })()
+      : [];
 
   const resolveFile = (file) => {
     if (!file || typeof file !== "string") return "";
     const trimmed = file.trim();
     if (!trimmed) return "";
-    if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:")) {
+    if (
+      trimmed.startsWith("http://") ||
+      trimmed.startsWith("https://") ||
+      trimmed.startsWith("data:")
+    ) {
       return trimmed;
     }
     const cleanPath = trimmed.replace(/^\/+/, "");
@@ -223,26 +295,52 @@ export const formatProperty = (item) => {
   let floorPlans = [];
   if (Array.isArray(item.floor_plan_images)) {
     floorPlans = item.floor_plan_images.map(resolveFile).filter(Boolean);
-  } else if (typeof item.floor_plan_images === "string" && item.floor_plan_images.trim()) {
+  } else if (
+    typeof item.floor_plan_images === "string" &&
+    item.floor_plan_images.trim()
+  ) {
     try {
       const parsed = JSON.parse(item.floor_plan_images);
-      if (Array.isArray(parsed)) floorPlans = parsed.map(resolveFile).filter(Boolean);
-      else floorPlans = item.floor_plan_images.split("\n").map((s) => s.trim()).filter(Boolean).map(resolveFile);
+      if (Array.isArray(parsed))
+        floorPlans = parsed.map(resolveFile).filter(Boolean);
+      else
+        floorPlans = item.floor_plan_images
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map(resolveFile);
     } catch {
-      floorPlans = item.floor_plan_images.split(/[\n,]/).map((s) => s.trim()).filter(Boolean).map(resolveFile);
+      floorPlans = item.floor_plan_images
+        .split(/[\n,]/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map(resolveFile);
     }
   }
 
   let amenitiesImages = [];
   if (Array.isArray(item.amenities_images)) {
     amenitiesImages = item.amenities_images.map(resolveFile).filter(Boolean);
-  } else if (typeof item.amenities_images === "string" && item.amenities_images.trim()) {
+  } else if (
+    typeof item.amenities_images === "string" &&
+    item.amenities_images.trim()
+  ) {
     try {
       const parsed = JSON.parse(item.amenities_images);
-      if (Array.isArray(parsed)) amenitiesImages = parsed.map(resolveFile).filter(Boolean);
-      else amenitiesImages = item.amenities_images.split("\n").map((s) => s.trim()).filter(Boolean).map(resolveFile);
+      if (Array.isArray(parsed))
+        amenitiesImages = parsed.map(resolveFile).filter(Boolean);
+      else
+        amenitiesImages = item.amenities_images
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map(resolveFile);
     } catch {
-      amenitiesImages = item.amenities_images.split(/[\n,]/).map((s) => s.trim()).filter(Boolean).map(resolveFile);
+      amenitiesImages = item.amenities_images
+        .split(/[\n,]/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map(resolveFile);
     }
   }
 
@@ -253,23 +351,36 @@ export const formatProperty = (item) => {
     : item.location || item.city || "";
 
   const rawBeds = item.bedrooms ?? item.beds;
-  const bedsCount = typeof rawBeds === "number" && rawBeds > 0 ? rawBeds : parseInt(String(rawBeds || "").replace(/[^0-9]/g, ""), 10) || 0;
-  const bedroomsStr = item.bedrooms && item.bedrooms !== "Custom Units" && String(item.bedrooms).trim()
-    ? String(item.bedrooms).trim()
-    : bedsCount > 0
-    ? `${bedsCount} BHK`
-    : "";
+  const bedsCount =
+    typeof rawBeds === "number" && rawBeds > 0
+      ? rawBeds
+      : parseInt(String(rawBeds || "").replace(/[^0-9]/g, ""), 10) || 0;
+  const bedroomsStr =
+    item.bedrooms &&
+    item.bedrooms !== "Custom Units" &&
+    String(item.bedrooms).trim()
+      ? String(item.bedrooms).trim()
+      : bedsCount > 0
+        ? `${bedsCount} BHK`
+        : "";
 
   const rawBaths = item.bathrooms ?? item.baths;
-  const bathsCount = typeof rawBaths === "number" && rawBaths > 0 ? rawBaths : parseInt(String(rawBaths || "").replace(/[^0-9]/g, ""), 10) || 0;
-  const bathroomsStr = item.bathrooms && String(item.bathrooms).trim()
-    ? String(item.bathrooms).trim()
-    : bathsCount > 0
-    ? `${bathsCount} Baths`
-    : "";
+  const bathsCount =
+    typeof rawBaths === "number" && rawBaths > 0
+      ? rawBaths
+      : parseInt(String(rawBaths || "").replace(/[^0-9]/g, ""), 10) || 0;
+  const bathroomsStr =
+    item.bathrooms && String(item.bathrooms).trim()
+      ? String(item.bathrooms).trim()
+      : bathsCount > 0
+        ? `${bathsCount} Baths`
+        : "";
 
   const rawArea = item.property_area ?? item.sqft;
-  const sqftArea = typeof rawArea === "number" && rawArea > 0 ? rawArea : parseFloat(String(rawArea || "").replace(/[^0-9.]/g, "")) || 0;
+  const sqftArea =
+    typeof rawArea === "number" && rawArea > 0
+      ? rawArea
+      : parseFloat(String(rawArea || "").replace(/[^0-9.]/g, "")) || 0;
   const areaUnitStr = item.area_unit || "Sq. Ft.";
 
   return {
@@ -287,7 +398,7 @@ export const formatProperty = (item) => {
     price: formattedPrice,
     pricePrefix: item.price_type || item.pricePrefix || "Starting Price",
     priceValue: numPrice,
-    listing_price: numPrice > 0 ? numPrice : (Number(item.listing_price) || 0),
+    listing_price: numPrice > 0 ? numPrice : Number(item.listing_price) || 0,
     price_type: item.price_type || "Total Price",
     is_negotiable: Boolean(item.is_negotiable),
     maintenance_charges: item.maintenance_charges,
@@ -299,8 +410,14 @@ export const formatProperty = (item) => {
     baths: bathsCount,
     bathrooms: bathroomsStr,
     balconies: item.balconies || "",
-    floor_number: item.floor_number !== undefined && item.floor_number !== null ? item.floor_number : "",
-    total_floors: item.total_floors !== undefined && item.total_floors !== null ? item.total_floors : "",
+    floor_number:
+      item.floor_number !== undefined && item.floor_number !== null
+        ? item.floor_number
+        : "",
+    total_floors:
+      item.total_floors !== undefined && item.total_floors !== null
+        ? item.total_floors
+        : "",
     furnishing_status: item.furnishing_status || "",
     property_age: item.property_age || "",
     facing_direction: item.facing_direction || "",
@@ -340,6 +457,7 @@ export const formatProperty = (item) => {
     nearby_places: rawNearby,
     short_description: item.short_description || "",
     description: item.description || "",
+    list_description: rawListDescription,
     badges: [
       item.listing_type || "For Sale",
       item.category || "Residential",
@@ -377,10 +495,16 @@ export const getProperties = async (params = {}) => {
         } catch {}
       }
       const formatted = items.map(formatProperty).filter(Boolean);
-      formatted.total = typeof payload.total === "number" ? payload.total : items.length;
-      formatted.last_page = typeof payload.last_page === "number" ? payload.last_page : Math.max(1, Math.ceil(formatted.total / perPage));
-      formatted.current_page = typeof payload.current_page === "number" ? payload.current_page : page;
-      formatted.per_page = typeof payload.per_page === "number" ? payload.per_page : perPage;
+      formatted.total =
+        typeof payload.total === "number" ? payload.total : items.length;
+      formatted.last_page =
+        typeof payload.last_page === "number"
+          ? payload.last_page
+          : Math.max(1, Math.ceil(formatted.total / perPage));
+      formatted.current_page =
+        typeof payload.current_page === "number" ? payload.current_page : page;
+      formatted.per_page =
+        typeof payload.per_page === "number" ? payload.per_page : perPage;
       return formatted;
     } else if (Array.isArray(payload)) {
       items = payload;
@@ -394,14 +518,23 @@ export const getProperties = async (params = {}) => {
       if (params.property_type && params.property_type !== "All") {
         const pt = String(params.property_type).trim().toLowerCase();
         filtered = filtered.filter(
-          (p) => String(p.property_type || p.type || "").trim().toLowerCase() === pt
+          (p) =>
+            String(p.property_type || p.type || "")
+              .trim()
+              .toLowerCase() === pt,
         );
       }
-      if (params.search && typeof params.search === "string" && params.search.trim()) {
+      if (
+        params.search &&
+        typeof params.search === "string" &&
+        params.search.trim()
+      ) {
         const q = params.search.trim().toLowerCase();
         filtered = filtered.filter((p) => {
           const title = String(p.title || "").toLowerCase();
-          const locality = String(p.locality || p.location || p.city || "").toLowerCase();
+          const locality = String(
+            p.locality || p.location || p.city || "",
+          ).toLowerCase();
           const slug = String(p.slug || "").toLowerCase();
           return title.includes(q) || locality.includes(q) || slug.includes(q);
         });
@@ -426,13 +559,16 @@ export const getProperties = async (params = {}) => {
           (p.title && p.title.toLowerCase().includes(q)) ||
           (p.locality && p.locality.toLowerCase().includes(q)) ||
           (p.location && p.location.toLowerCase().includes(q)) ||
-          (p.slug && p.slug.toLowerCase().includes(q))
+          (p.slug && p.slug.toLowerCase().includes(q)),
       );
     }
     if (params.property_type && params.property_type !== "All") {
       const pt = String(params.property_type).trim().toLowerCase();
       filtered = filtered.filter(
-        (p) => String(p.property_type || p.type || "").trim().toLowerCase() === pt
+        (p) =>
+          String(p.property_type || p.type || "")
+            .trim()
+            .toLowerCase() === pt,
       );
     }
     const page = Number(params.page) || 1;
@@ -454,7 +590,9 @@ export const getPropertyById = async (idOrSlug) => {
 
   if (isNumeric) {
     try {
-      const res = await api.get(`/properties/${encodeURIComponent(normalized)}`);
+      const res = await api.get(
+        `/properties/${encodeURIComponent(normalized)}`,
+      );
       if (res.data?.data) {
         return formatProperty(res.data.data);
       }
@@ -462,14 +600,18 @@ export const getPropertyById = async (idOrSlug) => {
   }
 
   try {
-    const res = await api.get("/properties", { params: { search: normalized, per_page: 50 } });
+    const res = await api.get("/properties", {
+      params: { search: normalized, per_page: 50 },
+    });
     const payload = res.data?.data;
     const list = Array.isArray(payload)
       ? payload
       : Array.isArray(payload?.data)
-      ? payload.data
-      : [];
-    const match = list.find((item) => item.slug === normalized || String(item.id) === normalized);
+        ? payload.data
+        : [];
+    const match = list.find(
+      (item) => item.slug === normalized || String(item.id) === normalized,
+    );
     if (match) {
       return formatProperty(match);
     }
@@ -486,7 +628,11 @@ function isValidHttpUrl(str) {
   const trimmed = str.trim();
   if (!trimmed) return false;
   try {
-    const url = new URL(trimmed.startsWith("http://") || trimmed.startsWith("https://") ? trimmed : `https://${trimmed}`);
+    const url = new URL(
+      trimmed.startsWith("http://") || trimmed.startsWith("https://")
+        ? trimmed
+        : `https://${trimmed}`,
+    );
     return url.protocol === "http:" || url.protocol === "https:";
   } catch {
     return false;
@@ -497,7 +643,8 @@ function toHttpUrl(str) {
   if (!str || typeof str !== "string") return "";
   const trimmed = str.trim();
   if (!trimmed) return "";
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed;
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://"))
+    return trimmed;
   return `https://${trimmed}`;
 }
 
@@ -505,6 +652,7 @@ async function prepareFormDataPayload(data, isUpdate = false) {
   if (typeof FormData === "undefined") {
     return data;
   }
+
   if (data instanceof FormData) {
     return data;
   }
@@ -516,34 +664,47 @@ async function prepareFormDataPayload(data, isUpdate = false) {
   if (rawCover instanceof File) {
     coverFile = rawCover;
   } else if (rawCover instanceof Blob) {
-    coverFile = new File([rawCover], "cover.jpg", { type: rawCover.type || "image/jpeg" });
-  } else if (typeof rawCover === "string" && rawCover.trim().startsWith("data:image/")) {
+    coverFile = new File([rawCover], "cover.jpg", {
+      type: rawCover.type || "image/jpeg",
+    });
+  } else if (
+    typeof rawCover === "string" &&
+    rawCover.trim().startsWith("data:image/")
+  ) {
     const blob = dataURLtoBlob(rawCover.trim());
     if (blob) {
-      coverFile = new File([blob], "cover.jpg", { type: blob.type || "image/jpeg" });
+      coverFile = new File([blob], "cover.jpg", {
+        type: blob.type || "image/jpeg",
+      });
     }
   }
 
   const galleryList = Array.isArray(data.gallery_images)
     ? data.gallery_images
     : Array.isArray(data.images)
-    ? data.images
-    : typeof data.gallery_images === "string" && data.gallery_images.trim()
-    ? data.gallery_images.split("\n").map((s) => s.trim()).filter(Boolean)
-    : [];
+      ? data.images
+      : typeof data.gallery_images === "string" && data.gallery_images.trim()
+        ? data.gallery_images
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [];
 
   const hasNewGalleryUploads = galleryList.some(
     (item) =>
       item instanceof File ||
       item instanceof Blob ||
-      (typeof item === "string" && item.trim().startsWith("data:image/"))
+      (typeof item === "string" && item.trim().startsWith("data:image/")),
   );
 
   const galleryFiles = [];
   if (hasNewGalleryUploads || !isUpdate) {
     const timestamp = Date.now();
     for (let idx = 0; idx < galleryList.length; idx++) {
-      const file = await convertToFile(galleryList[idx], `property_gallery_${timestamp}_${idx}.jpg`);
+      const file = await convertToFile(
+        galleryList[idx],
+        `property_gallery_${timestamp}_${idx}.jpg`,
+      );
       if (file) {
         galleryFiles.push(file);
       }
@@ -559,7 +720,11 @@ async function prepareFormDataPayload(data, isUpdate = false) {
     }
     if (galleryFiles.length > 0) {
       galleryFiles.forEach((file, idx) => {
-        fd.append("gallery_images[]", file, file.name || `property_gallery_${idx}.jpg`);
+        fd.append(
+          "gallery_images[]",
+          file,
+          file.name || `property_gallery_${idx}.jpg`,
+        );
       });
     }
   } else {
@@ -568,28 +733,39 @@ async function prepareFormDataPayload(data, isUpdate = false) {
     }
     if (galleryFiles.length > 0) {
       galleryFiles.forEach((file, idx) => {
-        fd.append("gallery_images[]", file, file.name || `property_gallery_${idx}.jpg`);
+        fd.append(
+          "gallery_images[]",
+          file,
+          file.name || `property_gallery_${idx}.jpg`,
+        );
       });
     }
   }
 
   const floorPlanList = Array.isArray(data.floor_plan_images)
     ? data.floor_plan_images
-    : typeof data.floor_plan_images === "string" && data.floor_plan_images.trim()
-    ? data.floor_plan_images.split("\n").map((s) => s.trim()).filter(Boolean)
-    : [];
+    : typeof data.floor_plan_images === "string" &&
+        data.floor_plan_images.trim()
+      ? data.floor_plan_images
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
 
   const hasNewFloorPlanUploads = floorPlanList.some(
     (item) =>
       item instanceof File ||
       item instanceof Blob ||
-      (typeof item === "string" && item.trim().startsWith("data:image/"))
+      (typeof item === "string" && item.trim().startsWith("data:image/")),
   );
 
   const floorPlanFiles = [];
   if (hasNewFloorPlanUploads || !isUpdate) {
     for (let idx = 0; idx < floorPlanList.length; idx++) {
-      const file = await convertToFile(floorPlanList[idx], `floor_plan_${idx}.jpg`);
+      const file = await convertToFile(
+        floorPlanList[idx],
+        `floor_plan_${idx}.jpg`,
+      );
       if (file) {
         floorPlanFiles.push(file);
       }
@@ -598,27 +774,37 @@ async function prepareFormDataPayload(data, isUpdate = false) {
 
   if (floorPlanFiles.length > 0) {
     floorPlanFiles.forEach((file, idx) => {
-      fd.append("floor_plan_images[]", file, file.name || `floor_plan_${idx}.jpg`);
+      fd.append(
+        "floor_plan_images[]",
+        file,
+        file.name || `floor_plan_${idx}.jpg`,
+      );
     });
   }
 
   const amenitiesImagesList = Array.isArray(data.amenities_images)
     ? data.amenities_images
     : typeof data.amenities_images === "string" && data.amenities_images.trim()
-    ? data.amenities_images.split("\n").map((s) => s.trim()).filter(Boolean)
-    : [];
+      ? data.amenities_images
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
 
   const hasNewAmenitiesUploads = amenitiesImagesList.some(
     (item) =>
       item instanceof File ||
       item instanceof Blob ||
-      (typeof item === "string" && item.trim().startsWith("data:image/"))
+      (typeof item === "string" && item.trim().startsWith("data:image/")),
   );
 
   const amenitiesFiles = [];
   if (hasNewAmenitiesUploads || !isUpdate) {
     for (let idx = 0; idx < amenitiesImagesList.length; idx++) {
-      const file = await convertToFile(amenitiesImagesList[idx], `amenity_${idx}.jpg`);
+      const file = await convertToFile(
+        amenitiesImagesList[idx],
+        `amenity_${idx}.jpg`,
+      );
       if (file) {
         amenitiesFiles.push(file);
       }
@@ -635,51 +821,98 @@ async function prepareFormDataPayload(data, isUpdate = false) {
   if (data.brochure instanceof File) {
     brochureFile = data.brochure;
   } else if (data.brochure instanceof Blob) {
-    brochureFile = new File([data.brochure], "brochure.pdf", { type: data.brochure.type || "application/pdf" });
-  } else if (typeof data.brochure === "string" && data.brochure.trim().startsWith("data:application/pdf")) {
+    brochureFile = new File([data.brochure], "brochure.pdf", {
+      type: data.brochure.type || "application/pdf",
+    });
+  } else if (
+    typeof data.brochure === "string" &&
+    data.brochure.trim().startsWith("data:application/pdf")
+  ) {
     const blob = dataURLtoBlob(data.brochure.trim());
     if (blob) {
-      brochureFile = new File([blob], "brochure.pdf", { type: "application/pdf" });
+      brochureFile = new File([blob], "brochure.pdf", {
+        type: "application/pdf",
+      });
     }
   }
   if (brochureFile) {
     fd.append("brochure", brochureFile, brochureFile.name || "brochure.pdf");
   }
 
-  fd.append("title", String(data.title || "Luxury Property").trim().slice(0, 255));
-  fd.append("property_type", String(data.property_type || data.type || "Apartment").trim());
+  fd.append(
+    "title",
+    String(data.title || "Luxury Property")
+      .trim()
+      .slice(0, 255),
+  );
+  fd.append(
+    "property_type",
+    String(data.property_type || data.type || "Apartment").trim(),
+  );
 
   const validListingTypes = ["For Sale", "For Rent", "For Lease"];
-  const listingType = validListingTypes.includes(data.listing_type) ? data.listing_type : "For Sale";
+  const listingType = validListingTypes.includes(data.listing_type)
+    ? data.listing_type
+    : "For Sale";
   fd.append("listing_type", listingType);
 
   const validCategories = ["Residential", "Commercial", "Land"];
-  const category = validCategories.includes(data.category) ? data.category : "Residential";
+  const category = validCategories.includes(data.category)
+    ? data.category
+    : "Residential";
   fd.append("category", category);
 
-  const shortDesc = String(data.short_description || data.description?.slice(0, 150) || "Luxury property in prime Bhubaneswar location").trim();
-  fd.append("short_description", shortDesc || "Luxury property in prime Bhubaneswar location");
+  const shortDesc = String(
+    data.short_description ||
+      data.description?.slice(0, 150) ||
+      "Luxury property in prime Bhubaneswar location",
+  ).trim();
+  fd.append(
+    "short_description",
+    shortDesc || "Luxury property in prime Bhubaneswar location",
+  );
 
-  const fullDesc = String(data.description || "Exceptional luxury property featuring modern architectural design, world-class specifications, and unmatched highway connectivity.").trim();
-  fd.append("description", fullDesc || "Exceptional luxury property featuring modern architectural design, world-class specifications, and unmatched highway connectivity.");
+  const fullDesc = String(
+    data.description ||
+      "Exceptional luxury property featuring modern architectural design, world-class specifications, and unmatched highway connectivity.",
+  ).trim();
+  fd.append(
+    "description",
+    fullDesc ||
+      "Exceptional luxury property featuring modern architectural design, world-class specifications, and unmatched highway connectivity.",
+  );
 
-  const validListingStatuses = ["Draft", "Published", "Sold", "Rented", "Under Offer", "Withdrawn"];
-  const listingStatus = validListingStatuses.includes(data.listing_status) ? data.listing_status : "Published";
+  const validListingStatuses = [
+    "Draft",
+    "Published",
+    "Sold",
+    "Rented",
+    "Under Offer",
+    "Withdrawn",
+  ];
+  const listingStatus = validListingStatuses.includes(data.listing_status)
+    ? data.listing_status
+    : "Published";
   fd.append("listing_status", listingStatus);
 
   fd.append("is_featured", data.is_featured ? "1" : "0");
 
-  const rawNum = data.listing_price !== undefined && data.listing_price !== null && data.listing_price !== ""
-    ? Number(data.listing_price)
-    : Number(data.priceValue);
+  const rawNum =
+    data.listing_price !== undefined &&
+    data.listing_price !== null &&
+    data.listing_price !== ""
+      ? Number(data.listing_price)
+      : Number(data.priceValue);
   let numPrice = isNaN(rawNum) ? 0 : rawNum;
   if (numPrice > 0 && numPrice < 1000) {
     numPrice = numPrice * 100000;
   }
   fd.append("listing_price", String(numPrice));
 
-  const validPriceTypes = ["Total Price", "Per Sq. Ft."];
-  const priceType = validPriceTypes.includes(data.price_type) ? data.price_type : "Total Price";
+  const validPriceTypes = ["Starting Price", "Total Price", "Per Sq. Ft."];
+  const priceType = validPriceTypes.includes(data.price_type)
+    ? data.price_type
+    : "Total Price";
   fd.append("price_type", priceType);
 
   fd.append("is_negotiable", data.is_negotiable ? "1" : "0");
@@ -698,16 +931,30 @@ async function prepareFormDataPayload(data, isUpdate = false) {
   fd.append("property_area", String(numArea));
 
   const validAreaUnits = ["Sq. Ft.", "Sq. M.", "Acre", "Decimal"];
-  const areaUnit = validAreaUnits.includes(data.area_unit) ? data.area_unit : "Sq. Ft.";
+  const areaUnit = validAreaUnits.includes(data.area_unit)
+    ? data.area_unit
+    : "Sq. Ft.";
   fd.append("area_unit", areaUnit);
 
-  if (data.bedrooms !== undefined && data.bedrooms !== null && String(data.bedrooms).trim() !== "") {
+  if (
+    data.bedrooms !== undefined &&
+    data.bedrooms !== null &&
+    String(data.bedrooms).trim() !== ""
+  ) {
     fd.append("bedrooms", String(data.bedrooms).trim());
   }
-  if (data.bathrooms !== undefined && data.bathrooms !== null && String(data.bathrooms).trim() !== "") {
+  if (
+    data.bathrooms !== undefined &&
+    data.bathrooms !== null &&
+    String(data.bathrooms).trim() !== ""
+  ) {
     fd.append("bathrooms", String(data.bathrooms).trim());
   }
-  if (data.balconies !== undefined && data.balconies !== null && String(data.balconies).trim() !== "") {
+  if (
+    data.balconies !== undefined &&
+    data.balconies !== null &&
+    String(data.balconies).trim() !== ""
+  ) {
     fd.append("balconies", String(data.balconies).trim());
   }
 
@@ -745,33 +992,60 @@ async function prepareFormDataPayload(data, isUpdate = false) {
   }
 
   const validFacings = [
-    "North", "South", "East", "West",
-    "North-East", "North-West",
-    "South-East", "South-West"
+    "North",
+    "South",
+    "East",
+    "West",
+    "North-East",
+    "North-West",
+    "South-East",
+    "South-West",
   ];
   if (validFacings.includes(data.facing_direction)) {
     fd.append("facing_direction", data.facing_direction);
   }
 
   const validPossession = ["Ready to Move", "Under Construction"];
-  const possessionStatus = validPossession.includes(data.possession_status) ? data.possession_status : "Ready to Move";
+  const possessionStatus = validPossession.includes(data.possession_status)
+    ? data.possession_status
+    : "Ready to Move";
   fd.append("possession_status", possessionStatus);
 
-  const validConstruction = ["Under Construction", "Ready to Move", "Completed"];
-  const constructionStatus = validConstruction.includes(data.construction_status) ? data.construction_status : "Ready to Move";
+  const validConstruction = [
+    "Under Construction",
+    "Ready to Move",
+    "Completed",
+  ];
+  const constructionStatus = validConstruction.includes(
+    data.construction_status,
+  )
+    ? data.construction_status
+    : "Ready to Move";
   fd.append("construction_status", constructionStatus);
 
   fd.append("country", String(data.country || "India").trim() || "India");
   fd.append("state", String(data.state || "Odisha").trim() || "Odisha");
   fd.append("city", String(data.city || "Bhubaneswar").trim() || "Bhubaneswar");
-  const loc = String(data.locality || data.location || "Bhubaneswar").trim() || "Bhubaneswar";
+  const loc =
+    String(data.locality || data.location || "Bhubaneswar").trim() ||
+    "Bhubaneswar";
   fd.append("locality", loc);
-  const fullAddress = String(data.full_address || data.location || `${loc}, Bhubaneswar, Odisha`).trim() || `${loc}, Bhubaneswar, Odisha`;
+  const fullAddress =
+    String(
+      data.full_address || data.location || `${loc}, Bhubaneswar, Odisha`,
+    ).trim() || `${loc}, Bhubaneswar, Odisha`;
   fd.append("full_address", fullAddress);
-  const pinCode = String(data.pin_code || "751001").replace(/\D/g, "").slice(0, 10) || "751001";
+  const pinCode =
+    String(data.pin_code || "751001")
+      .replace(/\D/g, "")
+      .slice(0, 10) || "751001";
   fd.append("pin_code", pinCode);
 
-  if (data.landmark !== undefined && data.landmark !== null && String(data.landmark).trim() !== "") {
+  if (
+    data.landmark !== undefined &&
+    data.landmark !== null &&
+    String(data.landmark).trim() !== ""
+  ) {
     fd.append("landmark", String(data.landmark).trim());
   }
 
@@ -803,7 +1077,11 @@ async function prepareFormDataPayload(data, isUpdate = false) {
     }
   }
 
-  if (data.video_url !== undefined && data.video_url !== null && String(data.video_url).trim() !== "") {
+  if (
+    data.video_url !== undefined &&
+    data.video_url !== null &&
+    String(data.video_url).trim() !== ""
+  ) {
     const rawVideo = String(data.video_url).trim();
     let urlStr = rawVideo;
     if (rawVideo.includes("<iframe") && rawVideo.includes("src=")) {
@@ -818,7 +1096,11 @@ async function prepareFormDataPayload(data, isUpdate = false) {
     }
   }
 
-  if (data.virtual_tour_url !== undefined && data.virtual_tour_url !== null && String(data.virtual_tour_url).trim() !== "") {
+  if (
+    data.virtual_tour_url !== undefined &&
+    data.virtual_tour_url !== null &&
+    String(data.virtual_tour_url).trim() !== ""
+  ) {
     const rawTour = String(data.virtual_tour_url).trim();
     let tourStr = rawTour;
     if (rawTour.includes("<iframe") && rawTour.includes("src=")) {
@@ -833,11 +1115,19 @@ async function prepareFormDataPayload(data, isUpdate = false) {
     }
   }
 
-  if (data.project_name !== undefined && data.project_name !== null && String(data.project_name).trim() !== "") {
+  if (
+    data.project_name !== undefined &&
+    data.project_name !== null &&
+    String(data.project_name).trim() !== ""
+  ) {
     fd.append("project_name", String(data.project_name).trim().slice(0, 255));
   }
 
-  if (data.builder_name !== undefined && data.builder_name !== null && String(data.builder_name).trim() !== "") {
+  if (
+    data.builder_name !== undefined &&
+    data.builder_name !== null &&
+    String(data.builder_name).trim() !== ""
+  ) {
     fd.append("builder_name", String(data.builder_name).trim().slice(0, 255));
   }
 
@@ -870,7 +1160,10 @@ async function prepareFormDataPayload(data, isUpdate = false) {
     !isNaN(Number(data.available_units)) &&
     Number(data.available_units) >= 0
   ) {
-    fd.append("available_units", String(Math.floor(Number(data.available_units))));
+    fd.append(
+      "available_units",
+      String(Math.floor(Number(data.available_units))),
+    );
   }
 
   const validParking = ["Available", "Not Available"];
@@ -878,15 +1171,22 @@ async function prepareFormDataPayload(data, isUpdate = false) {
     fd.append("parking_availability", data.parking_availability);
   }
 
-  if (data.rera_number !== undefined && data.rera_number !== null && String(data.rera_number).trim() !== "") {
+  if (
+    data.rera_number !== undefined &&
+    data.rera_number !== null &&
+    String(data.rera_number).trim() !== ""
+  ) {
     fd.append("rera_number", String(data.rera_number).trim().slice(0, 255));
   }
 
   const rawAmenities = Array.isArray(data.amenities)
     ? data.amenities
     : typeof data.amenities === "string" && data.amenities.trim()
-    ? data.amenities.split(",").map((s) => s.trim()).filter(Boolean)
-    : [];
+      ? data.amenities
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
   const cleanAmenities = rawAmenities
     .filter((s) => typeof s === "string" && s.trim())
     .map((s) => s.trim().slice(0, 255));
@@ -894,10 +1194,34 @@ async function prepareFormDataPayload(data, isUpdate = false) {
     fd.append("amenities", JSON.stringify(cleanAmenities));
   }
 
+  const rawListDesc = Array.isArray(data.list_description)
+    ? data.list_description
+    : typeof data.list_description === "string" && data.list_description.trim()
+      ? (() => {
+          try {
+            const parsed = JSON.parse(data.list_description);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
+        })()
+      : [];
+
+  const cleanListDesc = rawListDesc
+    .filter((s) => typeof s === "string" && s.trim())
+    .map((s) => s.trim().slice(0, 500));
+
+  if (cleanListDesc.length > 0 || isUpdate) {
+    fd.append("list_description", JSON.stringify(cleanListDesc));
+  }
+
   let nearbyList = [];
   if (Array.isArray(data.nearby_places)) {
     nearbyList = data.nearby_places;
-  } else if (typeof data.nearby_places === "string" && data.nearby_places.trim()) {
+  } else if (
+    typeof data.nearby_places === "string" &&
+    data.nearby_places.trim()
+  ) {
     try {
       const parsed = JSON.parse(data.nearby_places);
       if (Array.isArray(parsed)) nearbyList = parsed;
@@ -912,13 +1236,18 @@ async function prepareFormDataPayload(data, isUpdate = false) {
     "Airport",
     "Bus Stop",
     "Market",
-    "Other"
+    "Other",
   ];
   const validNearby = nearbyList
-    .filter((np) => np && typeof np === "object" && String(np.place_name || "").trim())
+    .filter(
+      (np) =>
+        np && typeof np === "object" && String(np.place_name || "").trim(),
+    )
     .map((np) => ({
       place_name: String(np.place_name).trim().slice(0, 255),
-      place_category: validPlaceCategories.includes(np.place_category) ? np.place_category : "Other",
+      place_category: validPlaceCategories.includes(np.place_category)
+        ? np.place_category
+        : "Other",
       distance: Math.max(0, parseFloat(np.distance) || 0),
       distance_unit: np.distance_unit === "m" ? "m" : "km",
     }));
@@ -937,7 +1266,10 @@ export const createProperty = async (data) => {
       return formatProperty(res.data.data);
     }
   } catch (err) {
-    console.error("Failed to store property in database:", err.response?.data || err.message);
+    console.error(
+      "Failed to store property in database:",
+      err.response?.data || err.message,
+    );
     throw err;
   }
   return formatProperty(data);
@@ -945,7 +1277,10 @@ export const createProperty = async (data) => {
 
 export const updateProperty = async ({ id, data }) => {
   try {
-    const isLocalOnly = typeof id === "number" ? id > 1000000000000 : String(id).length >= 12 && /^\d+$/.test(String(id));
+    const isLocalOnly =
+      typeof id === "number"
+        ? id > 1000000000000
+        : String(id).length >= 12 && /^\d+$/.test(String(id));
     if (!isLocalOnly) {
       const payload = await prepareFormDataPayload(data, true);
       payload.append("_method", "PUT");
@@ -955,7 +1290,10 @@ export const updateProperty = async ({ id, data }) => {
       }
     }
   } catch (err) {
-    console.error("Failed to update property in database:", err.response?.data || err.message);
+    console.error(
+      "Failed to update property in database:",
+      err.response?.data || err.message,
+    );
     throw err;
   }
   return formatProperty({ id, ...data });
@@ -966,7 +1304,10 @@ export const patchProperty = async ({ id, data }) => {
 };
 
 export const deleteProperty = async (id) => {
-  const isLocalOnly = typeof id === "number" ? id > 1000000000000 : String(id).length >= 12 && /^\d+$/.test(String(id));
+  const isLocalOnly =
+    typeof id === "number"
+      ? id > 1000000000000
+      : String(id).length >= 12 && /^\d+$/.test(String(id));
   deleteCustomProperty(id);
   if (isLocalOnly) {
     return { success: true, message: "Property deleted" };
@@ -976,7 +1317,10 @@ export const deleteProperty = async (id) => {
     return res.data;
   } catch (err) {
     if (err.response?.status !== 404) {
-      console.error("Failed to delete property from database:", err.response?.data || err.message);
+      console.error(
+        "Failed to delete property from database:",
+        err.response?.data || err.message,
+      );
     }
     return null;
   }

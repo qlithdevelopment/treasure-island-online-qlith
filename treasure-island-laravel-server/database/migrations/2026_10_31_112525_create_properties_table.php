@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('category');
             $table->text('short_description');
             $table->longText('description');
+            $table->json('list_description')->nullable();
             $table->string('listing_status')->default('Draft');
             $table->boolean('is_featured')->default(false);
 

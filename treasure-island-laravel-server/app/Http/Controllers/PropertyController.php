@@ -324,11 +324,10 @@ class PropertyController extends Controller
 
             Storage::disk('public')->delete($uploadedFiles);
 
-            Log::error('Property update error: ' . $e->getMessage());
-
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update property'
+                'error' => $e->getMessage(),
+                'message' => 'Failed to update property',
             ], 500);
         }
     }
@@ -409,7 +408,7 @@ class PropertyController extends Controller
     // Convert JSON strings from FormData into arrays
     private function prepareJsonFields(Request $request): void
     {
-        foreach (['amenities', 'nearby_places'] as $field) {
+        foreach (['amenities', 'nearby_places', 'list_description'] as $field) {
 
             $value = $request->input($field);
 
@@ -450,6 +449,8 @@ class PropertyController extends Controller
             ],
             'short_description' => "$required|string",
             'description' => "$required|string",
+            'list_description' => 'nullable|array',
+            'list_description.*' => 'required|string|max:500',
             'listing_status' => [
                 $partial ? 'sometimes' : 'required',
                 'string',
@@ -465,7 +466,7 @@ class PropertyController extends Controller
             'price_type' => [
                 $partial ? 'sometimes' : 'required',
                 'string',
-                Rule::in(['Total Price', 'Per Sq. Ft.'])
+                Rule::in(['Starting Price','Total Price', 'Per Sq. Ft.'])
             ],
             'is_negotiable' => 'sometimes|boolean',
             'maintenance_charges' => "$nullable|numeric|min:0",

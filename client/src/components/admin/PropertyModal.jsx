@@ -45,6 +45,9 @@ export default function PropertyModal({
   handlePrevStep,
   handleSubmitProperty,
   isSubmitting = false,
+  handleAddDescriptionItem,
+  handleDescriptionItemChange,
+  handleRemoveDescriptionItem,
 }) {
   if (!isOpen || !formData) return null;
 
@@ -60,7 +63,8 @@ export default function PropertyModal({
     typeof currentStepIndex === "number"
       ? currentStepIndex
       : Math.max(0, steps.indexOf(modalTab));
-  const firstStep = typeof isFirstStep === "boolean" ? isFirstStep : stepIdx === 0;
+  const firstStep =
+    typeof isFirstStep === "boolean" ? isFirstStep : stepIdx === 0;
   const lastStep =
     typeof isLastStep === "boolean" ? isLastStep : stepIdx === steps.length - 1;
 
@@ -77,11 +81,17 @@ export default function PropertyModal({
           <div className="flex items-center justify-between gap-3 mb-3">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-100 text-[#F87907] shrink-0">
-                {modalMode === "edit" ? <Pencil size={20} /> : <Building2 size={20} />}
+                {modalMode === "edit" ? (
+                  <Pencil size={20} />
+                ) : (
+                  <Building2 size={20} />
+                )}
               </div>
               <div>
                 <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
-                  {modalMode === "edit" ? "Edit Property Listing" : "Add New Property Listing"}
+                  {modalMode === "edit"
+                    ? "Edit Property Listing"
+                    : "Add New Property Listing"}
                 </h2>
                 <p className="text-xs text-slate-500">
                   {modalMode === "edit"
@@ -119,8 +129,8 @@ export default function PropertyModal({
                     idx === stepIdx
                       ? "w-7 bg-[#F87907]"
                       : idx < stepIdx
-                      ? "w-3.5 bg-emerald-500"
-                      : "w-3.5 bg-slate-200"
+                        ? "w-3.5 bg-emerald-500"
+                        : "w-3.5 bg-slate-200"
                   }`}
                   title={`Go to Step ${idx + 1}: ${tabs[idx]?.label}`}
                 />
@@ -138,16 +148,16 @@ export default function PropertyModal({
                 (tab.id === "specs" &&
                   Boolean(
                     formErrors.property_area ||
-                      formErrors.locality ||
-                      formErrors.pin_code ||
-                      formErrors.full_address
+                    formErrors.locality ||
+                    formErrors.pin_code ||
+                    formErrors.full_address,
                   )) ||
                 (tab.id === "media" &&
                   Boolean(
                     formErrors.cover_image ||
-                      formErrors.gallery_images ||
-                      formErrors.video_url ||
-                      formErrors.virtual_tour_url
+                    formErrors.gallery_images ||
+                    formErrors.video_url ||
+                    formErrors.virtual_tour_url,
                   ));
               return (
                 <button
@@ -226,7 +236,9 @@ export default function PropertyModal({
                             : "border-slate-200"
                         }`}
                       >
-                        <option value="" disabled hidden>Select Property Type</option>
+                        <option value="" disabled hidden>
+                          Select Property Type
+                        </option>
                         <option value="Apartment">Apartment</option>
                         <option value="Villa">Villa</option>
                         <option value="Commercial">Commercial</option>
@@ -256,7 +268,9 @@ export default function PropertyModal({
                             : "border-slate-200"
                         }`}
                       >
-                        <option value="" disabled hidden>Select Listing Type</option>
+                        <option value="" disabled hidden>
+                          Select Listing Type
+                        </option>
                         <option value="For Sale">For Sale</option>
                         <option value="For Rent">For Rent</option>
                         <option value="For Lease">For Lease</option>
@@ -282,7 +296,9 @@ export default function PropertyModal({
                             : "border-slate-200"
                         }`}
                       >
-                        <option value="" disabled hidden>Select Category</option>
+                        <option value="" disabled hidden>
+                          Select Category
+                        </option>
                         <option value="Residential">Residential</option>
                         <option value="Commercial">Commercial</option>
                         <option value="Land">Land</option>
@@ -304,7 +320,9 @@ export default function PropertyModal({
                         onChange={handleInputChange}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#F87907] outline-hidden font-medium bg-white"
                       >
-                        <option value="" disabled hidden>Select Listing Status</option>
+                        <option value="" disabled hidden>
+                          Select Listing Status
+                        </option>
                         <option value="Draft">Draft</option>
                         <option value="Published">Published</option>
                         <option value="Sold">Sold</option>
@@ -339,6 +357,65 @@ export default function PropertyModal({
                       />
                     </div>
 
+                    <div className="sm:col-span-2">
+                      <div className="flex items-center justify-between mb-2">
+                        <label className="block text-xs font-bold text-slate-700">
+                          Description List (Bullet Points)
+                        </label>
+                        <button
+                          type="button"
+                          onClick={handleAddDescriptionItem}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-[#F87907] border border-orange-200 text-xs font-bold cursor-pointer transition-colors"
+                        >
+                          <Plus size={13} />
+                          <span>Add Point</span>
+                        </button>
+                      </div>
+
+                      {Array.isArray(formData.list_description) &&
+                      formData.list_description.length > 0 ? (
+                        <div className="space-y-2">
+                          {formData.list_description.map((item, idx) => (
+                            <div key={idx} className="flex items-start gap-2">
+                              <textarea
+                                rows={2}
+                                value={item}
+                                onChange={(e) =>
+                                  handleDescriptionItemChange(
+                                    idx,
+                                    e.target.value,
+                                  )
+                                }
+                                placeholder={`Point #${idx + 1} (e.g. 24/7 power backup with DG set)`}
+                                className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium focus:border-[#F87907] outline-hidden resize-none bg-white"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveDescriptionItem(idx)}
+                                className="p-2 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer shrink-0 mt-1"
+                                title="Remove point"
+                              >
+                                <Trash2 size={15} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="p-3.5 rounded-xl border border-dashed border-slate-200 bg-slate-50 text-center">
+                          <p className="text-xs text-slate-500">
+                            No description points added yet.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handleAddDescriptionItem}
+                            className="mt-1 text-xs font-bold text-[#F87907] hover:underline cursor-pointer"
+                          >
+                            + Click to add your first point
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
                     <div className="sm:col-span-2 flex items-center gap-2 pt-2">
                       <input
                         type="checkbox"
@@ -348,7 +425,10 @@ export default function PropertyModal({
                         onChange={handleInputChange}
                         className="h-4 w-4 rounded border-slate-300 text-[#F87907] focus:ring-[#F87907] cursor-pointer"
                       />
-                      <label htmlFor="modal_is_featured" className="text-xs font-bold text-slate-700 cursor-pointer">
+                      <label
+                        htmlFor="modal_is_featured"
+                        className="text-xs font-bold text-slate-700 cursor-pointer"
+                      >
                         Mark as Featured Property (Promoted in top banners)
                       </label>
                     </div>
@@ -398,7 +478,10 @@ export default function PropertyModal({
                             : "border-slate-200"
                         }`}
                       >
-                        <option value="" disabled hidden>Select Price Type</option>
+                        <option value="" disabled hidden>
+                          Select Price Type
+                        </option>
+                        <option value="Starting Price">Starting Price</option>
                         <option value="Total Price">Total Price</option>
                         <option value="Per Sq. Ft.">Per Sq. Ft.</option>
                       </select>
@@ -433,7 +516,10 @@ export default function PropertyModal({
                         onChange={handleInputChange}
                         className="h-4 w-4 rounded border-slate-300 text-[#F87907] focus:ring-[#F87907] cursor-pointer"
                       />
-                      <label htmlFor="modal_is_negotiable" className="text-xs font-bold text-slate-700 cursor-pointer">
+                      <label
+                        htmlFor="modal_is_negotiable"
+                        className="text-xs font-bold text-slate-700 cursor-pointer"
+                      >
                         Price is Negotiable
                       </label>
                     </div>
@@ -572,7 +658,9 @@ export default function PropertyModal({
                         onChange={handleInputChange}
                         className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium focus:border-[#F87907] outline-hidden bg-white"
                       >
-                        <option value="" disabled hidden>Select Furnishing Status</option>
+                        <option value="" disabled hidden>
+                          Select Furnishing Status
+                        </option>
                         <option value="Furnished">Furnished</option>
                         <option value="Semi-Furnished">Semi-Furnished</option>
                         <option value="Unfurnished">Unfurnished</option>
@@ -593,9 +681,13 @@ export default function PropertyModal({
                             : "border-slate-200"
                         }`}
                       >
-                        <option value="" disabled hidden>Select Possession Status</option>
+                        <option value="" disabled hidden>
+                          Select Possession Status
+                        </option>
                         <option value="Ready to Move">Ready to Move</option>
-                        <option value="Under Construction">Under Construction</option>
+                        <option value="Under Construction">
+                          Under Construction
+                        </option>
                       </select>
                       {formErrors.possession_status && (
                         <p className="mt-1 text-xs font-semibold text-red-500">
@@ -837,7 +929,8 @@ export default function PropertyModal({
                           Nearby Landmarks & Connectivity
                         </h4>
                         <p className="text-[11px] text-slate-400">
-                          Add schools, hospitals, transit, and markets around the property
+                          Add schools, hospitals, transit, and markets around
+                          the property
                         </p>
                       </div>
                       <button
@@ -850,7 +943,8 @@ export default function PropertyModal({
                       </button>
                     </div>
 
-                    {Array.isArray(formData.nearby_places) && formData.nearby_places.length > 0 ? (
+                    {Array.isArray(formData.nearby_places) &&
+                    formData.nearby_places.length > 0 ? (
                       <div className="space-y-2.5">
                         {formData.nearby_places.map((place, pIdx) => (
                           <div
@@ -860,20 +954,36 @@ export default function PropertyModal({
                             <input
                               type="text"
                               value={place.place_name || ""}
-                              onChange={(e) => handleNearbyPlaceChange(pIdx, "place_name", e.target.value)}
+                              onChange={(e) =>
+                                handleNearbyPlaceChange(
+                                  pIdx,
+                                  "place_name",
+                                  e.target.value,
+                                )
+                              }
                               placeholder="Place name (e.g. AIIMS Hospital)"
                               className="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium focus:border-[#F87907] outline-hidden bg-white"
                             />
                             <select
                               value={place.place_category || "School"}
-                              onChange={(e) => handleNearbyPlaceChange(pIdx, "place_category", e.target.value)}
+                              onChange={(e) =>
+                                handleNearbyPlaceChange(
+                                  pIdx,
+                                  "place_category",
+                                  e.target.value,
+                                )
+                              }
                               className="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-medium focus:border-[#F87907] outline-hidden bg-white sm:w-36"
                             >
                               <option value="School">School</option>
                               <option value="College">College</option>
                               <option value="Hospital">Hospital</option>
-                              <option value="Shopping Mall">Shopping Mall</option>
-                              <option value="Railway Station">Railway Station</option>
+                              <option value="Shopping Mall">
+                                Shopping Mall
+                              </option>
+                              <option value="Railway Station">
+                                Railway Station
+                              </option>
                               <option value="Airport">Airport</option>
                               <option value="Bus Stop">Bus Stop</option>
                               <option value="Market">Market</option>
@@ -884,14 +994,30 @@ export default function PropertyModal({
                                 type="number"
                                 step="any"
                                 min="0"
-                                value={place.distance !== undefined ? place.distance : ""}
-                                onChange={(e) => handleNearbyPlaceChange(pIdx, "distance", e.target.value)}
+                                value={
+                                  place.distance !== undefined
+                                    ? place.distance
+                                    : ""
+                                }
+                                onChange={(e) =>
+                                  handleNearbyPlaceChange(
+                                    pIdx,
+                                    "distance",
+                                    e.target.value,
+                                  )
+                                }
                                 placeholder="Dist"
                                 className="w-20 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-medium focus:border-[#F87907] outline-hidden bg-white"
                               />
                               <select
                                 value={place.distance_unit || "km"}
-                                onChange={(e) => handleNearbyPlaceChange(pIdx, "distance_unit", e.target.value)}
+                                onChange={(e) =>
+                                  handleNearbyPlaceChange(
+                                    pIdx,
+                                    "distance_unit",
+                                    e.target.value,
+                                  )
+                                }
                                 className="px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-medium focus:border-[#F87907] outline-hidden bg-white"
                               >
                                 <option value="km">km</option>
@@ -911,7 +1037,9 @@ export default function PropertyModal({
                       </div>
                     ) : (
                       <div className="p-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-center">
-                        <p className="text-xs text-slate-500">No nearby landmarks added yet</p>
+                        <p className="text-xs text-slate-500">
+                          No nearby landmarks added yet
+                        </p>
                         <button
                           type="button"
                           onClick={handleAddNearbyPlace}
@@ -1017,7 +1145,8 @@ export default function PropertyModal({
                             Additional Gallery Images *
                           </label>
                           <p className="text-[11px] text-slate-400">
-                            Upload multiple photos to showcase different angles of the property
+                            Upload multiple photos to showcase different angles
+                            of the property
                           </p>
                         </div>
                         <label
@@ -1043,7 +1172,10 @@ export default function PropertyModal({
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-[11px] font-bold text-slate-700">
                               {formData.gallery_images.length} gallery image
-                              {formData.gallery_images.length > 1 ? "s" : ""} uploaded
+                              {formData.gallery_images.length > 1
+                                ? "s"
+                                : ""}{" "}
+                              uploaded
                             </span>
                             <button
                               type="button"
@@ -1122,7 +1254,8 @@ export default function PropertyModal({
                             Floor Plans (Optional)
                           </label>
                           <p className="text-[11px] text-slate-400">
-                            Upload architectural layout diagrams and unit blueprints
+                            Upload architectural layout diagrams and unit
+                            blueprints
                           </p>
                         </div>
                         <label
@@ -1148,7 +1281,10 @@ export default function PropertyModal({
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-[11px] font-bold text-slate-700">
                               {formData.floor_plan_images.length} floor plan
-                              {formData.floor_plan_images.length > 1 ? "s" : ""} uploaded
+                              {formData.floor_plan_images.length > 1
+                                ? "s"
+                                : ""}{" "}
+                              uploaded
                             </span>
                             <button
                               type="button"
@@ -1176,7 +1312,9 @@ export default function PropertyModal({
                                 />
                                 <button
                                   type="button"
-                                  onClick={() => handleRemoveFloorPlanImage(idx)}
+                                  onClick={() =>
+                                    handleRemoveFloorPlanImage(idx)
+                                  }
                                   className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 hover:bg-red-600 text-white flex items-center justify-center transition-colors cursor-pointer"
                                   title="Remove floor plan"
                                 >
@@ -1212,7 +1350,8 @@ export default function PropertyModal({
                             Amenities & Clubhouse Photos (Optional)
                           </label>
                           <p className="text-[11px] text-slate-400">
-                            Upload photos showcasing swimming pool, gym, garden, and facilities
+                            Upload photos showcasing swimming pool, gym, garden,
+                            and facilities
                           </p>
                         </div>
                         <label
@@ -1238,7 +1377,10 @@ export default function PropertyModal({
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-[11px] font-bold text-slate-700">
                               {formData.amenities_images.length} facility photo
-                              {formData.amenities_images.length > 1 ? "s" : ""} uploaded
+                              {formData.amenities_images.length > 1
+                                ? "s"
+                                : ""}{" "}
+                              uploaded
                             </span>
                             <button
                               type="button"
@@ -1266,7 +1408,9 @@ export default function PropertyModal({
                                 />
                                 <button
                                   type="button"
-                                  onClick={() => handleRemoveAmenitiesImage(idx)}
+                                  onClick={() =>
+                                    handleRemoveAmenitiesImage(idx)
+                                  }
                                   className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 hover:bg-red-600 text-white flex items-center justify-center transition-colors cursor-pointer"
                                   title="Remove photo"
                                 >
@@ -1305,9 +1449,13 @@ export default function PropertyModal({
                             </div>
                             <span
                               className="text-xs font-bold text-slate-800 truncate"
-                              title={formData.brochure_name || "Official_Brochure.pdf"}
+                              title={
+                                formData.brochure_name ||
+                                "Official_Brochure.pdf"
+                              }
                             >
-                              {formData.brochure_name || "Official_Brochure.pdf"}
+                              {formData.brochure_name ||
+                                "Official_Brochure.pdf"}
                             </span>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
@@ -1378,7 +1526,10 @@ export default function PropertyModal({
                         {!formErrors.video_url && formData.video_url && (
                           <p className="mt-1.5 text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
                             <CheckCircle2 size={12} />
-                            <span>Video recognized — will embed with full player on user side</span>
+                            <span>
+                              Video recognized — will embed with full player on
+                              user side
+                            </span>
                           </p>
                         )}
                       </div>
@@ -1405,12 +1556,13 @@ export default function PropertyModal({
                             <span>{formErrors.virtual_tour_url}</span>
                           </p>
                         )}
-                        {!formErrors.virtual_tour_url && formData.virtual_tour_url && (
-                          <p className="mt-1.5 text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
-                            <CheckCircle2 size={12} />
-                            <span>3D Walkthrough linked</span>
-                          </p>
-                        )}
+                        {!formErrors.virtual_tour_url &&
+                          formData.virtual_tour_url && (
+                            <p className="mt-1.5 text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
+                              <CheckCircle2 size={12} />
+                              <span>3D Walkthrough linked</span>
+                            </p>
+                          )}
                       </div>
                     </div>
 
@@ -1457,9 +1609,13 @@ export default function PropertyModal({
                             onChange={handleInputChange}
                             className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium focus:border-[#F87907] outline-hidden bg-white"
                           >
-                            <option value="" disabled hidden>Select Construction Status</option>
+                            <option value="" disabled hidden>
+                              Select Construction Status
+                            </option>
                             <option value="Ready to Move">Ready to Move</option>
-                            <option value="Under Construction">Under Construction</option>
+                            <option value="Under Construction">
+                              Under Construction
+                            </option>
                             <option value="Completed">Completed</option>
                           </select>
                         </div>
@@ -1504,7 +1660,9 @@ export default function PropertyModal({
                             onChange={handleInputChange}
                             className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium focus:border-[#F87907] outline-hidden bg-white"
                           >
-                            <option value="" disabled hidden>Select Parking Availability</option>
+                            <option value="" disabled hidden>
+                              Select Parking Availability
+                            </option>
                             <option value="Available">Available</option>
                             <option value="Not Available">Not Available</option>
                           </select>
@@ -1518,7 +1676,11 @@ export default function PropertyModal({
                             type="number"
                             name="total_units"
                             min="0"
-                            value={formData.total_units !== undefined ? formData.total_units : ""}
+                            value={
+                              formData.total_units !== undefined
+                                ? formData.total_units
+                                : ""
+                            }
                             onChange={handleInputChange}
                             placeholder="e.g. 120"
                             className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium focus:border-[#F87907] outline-hidden"
@@ -1533,7 +1695,11 @@ export default function PropertyModal({
                             type="number"
                             name="available_units"
                             min="0"
-                            value={formData.available_units !== undefined ? formData.available_units : ""}
+                            value={
+                              formData.available_units !== undefined
+                                ? formData.available_units
+                                : ""
+                            }
                             onChange={handleInputChange}
                             placeholder="e.g. 18"
                             className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium focus:border-[#F87907] outline-hidden"
@@ -1611,18 +1777,14 @@ export default function PropertyModal({
                   <>
                     <Pencil size={15} />
                     <span>
-                      {isSubmitting
-                        ? "Saving Changes..."
-                        : "Save Changes"}
+                      {isSubmitting ? "Saving Changes..." : "Save Changes"}
                     </span>
                   </>
                 ) : (
                   <>
                     <Plus size={15} />
                     <span>
-                      {isSubmitting
-                        ? "Publishing..."
-                        : "Publish Property"}
+                      {isSubmitting ? "Publishing..." : "Publish Property"}
                     </span>
                   </>
                 )}

@@ -101,6 +101,7 @@ const initialFormState = {
   is_featured: false,
   short_description: "",
   description: "",
+  list_description: [],
 
   listing_price: "",
   price: "",
@@ -286,10 +287,13 @@ export default function AdminProperties() {
       is_featured: Boolean(prop.is_featured || prop.isFeatured),
       short_description: prop.short_description || "",
       description: prop.description || "",
+      list_description: Array.isArray(prop.list_description)
+        ? prop.list_description
+        : [],
 
       listing_price: cleanPrice,
       price: prop.price || "",
-      price_type: prop.price_type || prop.pricePrefix || "Total Price",
+      price_type: prop.price_type || prop.pricePrefix || "",
       is_negotiable: Boolean(prop.is_negotiable),
       maintenance_charges: prop.maintenance_charges ?? "",
 
@@ -330,8 +334,16 @@ export default function AdminProperties() {
       video_url: prop.video_url || prop.videoUrl || "",
       videoUrl: prop.video_url || prop.videoUrl || "",
       virtual_tour_url: prop.virtual_tour_url || "",
-      brochure: prop.brochure || (Array.isArray(prop.brochures) ? prop.brochures[0]?.url || prop.brochures[0] : "") || "",
-      brochure_name: prop.brochure_name || (Array.isArray(prop.brochures) ? prop.brochures[0]?.name : "") || "",
+      brochure:
+        prop.brochure ||
+        (Array.isArray(prop.brochures)
+          ? prop.brochures[0]?.url || prop.brochures[0]
+          : "") ||
+        "",
+      brochure_name:
+        prop.brochure_name ||
+        (Array.isArray(prop.brochures) ? prop.brochures[0]?.name : "") ||
+        "",
 
       project_name: prop.project_name || "",
       builder_name: prop.builder_name || "",
@@ -351,6 +363,36 @@ export default function AdminProperties() {
     });
 
     setShowPropertyModal(true);
+  };
+
+  const handleAddDescriptionItem = () => {
+    setFormData((prev) => ({
+      ...prev,
+      list_description: [
+        ...(Array.isArray(prev.list_description) ? prev.list_description : []),
+        "",
+      ],
+    }));
+  };
+
+  const handleDescriptionItemChange = (index, value) => {
+    setFormData((prev) => {
+      const list = [
+        ...(Array.isArray(prev.list_description) ? prev.list_description : []),
+      ];
+      list[index] = value;
+      return { ...prev, list_description: list };
+    });
+  };
+
+  const handleRemoveDescriptionItem = (indexToRemove) => {
+    setFormData((prev) => ({
+      ...prev,
+      list_description: (Array.isArray(prev.list_description)
+        ? prev.list_description
+        : []
+      ).filter((_, idx) => idx !== indexToRemove),
+    }));
   };
 
   const handleCloseModal = () => {
@@ -1180,6 +1222,11 @@ export default function AdminProperties() {
 
     const payload = {
       ...formData,
+      list_description: Array.isArray(formData.list_description)
+        ? formData.list_description
+            .map((item) => String(item).trim())
+            .filter(Boolean)
+        : [],
       is_featured: Boolean(formData.is_featured),
       isFeatured: Boolean(formData.is_featured),
       is_negotiable: Boolean(formData.is_negotiable),
@@ -1318,7 +1365,9 @@ export default function AdminProperties() {
               </button>
             </div>
             <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-400 min-w-0">
-              <span className="truncate max-w-[160px] sm:max-w-[200px] block">{row.slug}</span>
+              <span className="truncate max-w-[160px] sm:max-w-[200px] block">
+                {row.slug}
+              </span>
               <button
                 type="button"
                 onClick={() => handleOpenEditModal(row)}
@@ -1565,6 +1614,9 @@ export default function AdminProperties() {
         handlePrevStep={handlePrevStep}
         handleSubmitProperty={handleSubmitProperty}
         isSubmitting={createMutation.isPending || updateMutation.isPending}
+        handleAddDescriptionItem={handleAddDescriptionItem}
+        handleDescriptionItemChange={handleDescriptionItemChange}
+        handleRemoveDescriptionItem={handleRemoveDescriptionItem}
       />
 
       <ConfirmModal

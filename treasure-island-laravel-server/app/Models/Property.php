@@ -71,6 +71,7 @@ class Property extends Model
         // JSON
         'amenities',
         'nearby_places',
+        'list_description'
     ];
 
     protected $casts = [
@@ -87,6 +88,7 @@ class Property extends Model
         'gallery_images' => 'array',
         'floor_plan_images' => 'array',
         'amenities_images' => 'array',
+        'list_description' => 'array',
 
         'amenities' => 'array',
         'nearby_places' => 'array',
