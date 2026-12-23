@@ -668,19 +668,21 @@ export default function AdminProperties() {
       return;
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      const mbSize = (file.size / (1024 * 1024)).toFixed(1);
-      setFormErrors((prev) => ({
-        ...prev,
-        cover_image: `Image not valid: File size (${mbSize}MB) exceeds the 2MB server limit.`,
-      }));
-      setToastMessage(
-        `Image not valid: File size (${mbSize}MB) exceeds 2MB limit.`,
-      );
-      setTimeout(() => setToastMessage(""), 5000);
-      e.target.value = "";
-      return;
-    }
+    // File max size validation
+
+    // if (file.size > 2 * 1024 * 1024) {
+    //   const mbSize = (file.size / (1024 * 1024)).toFixed(1);
+    //   setFormErrors((prev) => ({
+    //     ...prev,
+    //     cover_image: `Image not valid: File size (${mbSize}MB) exceeds the 2MB server limit.`,
+    //   }));
+    //   setToastMessage(
+    //     `Image not valid: File size (${mbSize}MB) exceeds 2MB limit.`,
+    //   );
+    //   setTimeout(() => setToastMessage(""), 5000);
+    //   e.target.value = "";
+    //   return;
+    // }
 
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -917,12 +919,12 @@ export default function AdminProperties() {
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      setToastMessage("Brochure file size must not exceed 10MB.");
-      setTimeout(() => setToastMessage(""), 5000);
-      e.target.value = "";
-      return;
-    }
+    // if (file.size > 10 * 1024 * 1024) {
+    //   setToastMessage("Brochure file size must not exceed 10MB.");
+    //   setTimeout(() => setToastMessage(""), 5000);
+    //   e.target.value = "";
+    //   return;
+    // }
 
     const reader = new FileReader();
     reader.onload = (ev) => {

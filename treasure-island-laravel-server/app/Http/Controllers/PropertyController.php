@@ -539,7 +539,7 @@ class PropertyController extends Controller
 
             'video_url' => "$nullable|url",
             'virtual_tour_url' => "$nullable|url",
-            'brochure' => 'sometimes|nullable|file|mimes:pdf|max:10240',
+            'brochure' => 'sometimes|nullable|file|mimes:pdf',
 
             // Building Details
             'project_name' => "$nullable|string|max:255",

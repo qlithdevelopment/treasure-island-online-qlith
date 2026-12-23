@@ -1438,7 +1438,7 @@ export default function PropertyModal({
 
                     <div className="pt-4 border-t border-slate-100">
                       <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                        Official Project Brochure (PDF, Max 10MB)
+                        Official Project Brochure (PDF)
                       </label>
 
                       {formData.brochure ? (
