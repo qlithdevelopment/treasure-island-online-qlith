@@ -123,6 +123,8 @@ export default function PropertyDetails() {
     queryFn: () => getProperties({ per_page: 20 }),
   });
 
+  
+
   const property = useMemo(() => {
     if (fetchedProperty) return fetchedProperty;
     return getPropertyBySlug(propertyKey);
@@ -137,6 +139,9 @@ export default function PropertyDetails() {
       navigate(`/property/${property.slug}`, { replace: true });
     }
   }, [property, propertyKey, navigate]);
+
+  console.log(property);
+
 
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -456,19 +461,26 @@ export default function PropertyDetails() {
     return <NotFound />;
   }
 
-  const displayPrice = (() => {
+const displayPrice = (() => {
+    const formatAmount = (amount) => {
+      let num = Number(amount) || 0;
+      if (num > 0 && num < 1000) num = num * 100000;
+      if (num >= 10000000) return `₹${(num / 10000000).toFixed(2)} Cr`;
+      if (num >= 100000) return `₹${(num / 100000).toFixed(2)} Lacs`;
+      if (num > 0) return `₹${num.toLocaleString("en-IN")}`;
+      return "";
+    };
+
     let p = property?.price;
-    let numPrice = Number(property?.listing_price || property?.priceValue) || 0;
-    if (numPrice > 0 && numPrice < 1000) {
-      numPrice = numPrice * 100000;
-    }
     if (!p || p === "Price on Request" || p === "₹0") {
-      if (numPrice >= 10000000)
-        return `₹${(numPrice / 10000000).toFixed(2)} Cr`;
-      if (numPrice >= 100000) return `₹${(numPrice / 100000).toFixed(2)} Lacs`;
-      if (numPrice > 0) return `₹${numPrice.toLocaleString("en-IN")}`;
-      return "₹75.00 Lacs";
+      p = formatAmount(property?.listing_price || property?.priceValue) || "₹75.00 Lacs";
     }
+
+    const toPriceFormatted = formatAmount(property?.to_price);
+    if (toPriceFormatted) {
+      return `${p} - ${toPriceFormatted}`;
+    }
+
     return p;
   })();
 
@@ -800,7 +812,7 @@ export default function PropertyDetails() {
                 )}
               </div>
               <div
-                className="text-3xl sm:text-4xl font-serif font-bold text-[#0F172A] mt-1"
+                className="text-3xl sm:text-3xl font-serif font-bold text-[#0F172A] mt-1"
                 style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
               >
                 {displayPrice}

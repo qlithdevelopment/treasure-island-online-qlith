@@ -20,6 +20,7 @@ class Property extends Model
 
         // Pricing
         'listing_price',
+        'to_price',
         'price_type',
         'is_negotiable',
         'maintenance_charges',
@@ -79,6 +80,8 @@ class Property extends Model
         'is_negotiable' => 'boolean',
 
         'listing_price' => 'decimal:2',
+        'to_price' => 'decimal:2',
+        
         'maintenance_charges' => 'decimal:2',
         'property_area' => 'decimal:2',
 

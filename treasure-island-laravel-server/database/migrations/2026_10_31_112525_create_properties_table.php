@@ -25,6 +25,7 @@ return new class extends Migration
 
             // Pricing Details
             $table->decimal('listing_price', 15, 2);
+            $table->decimal('to_price', 15, 2)->nullable();
             $table->string('price_type');
             $table->boolean('is_negotiable')->default(false);
             $table->decimal('maintenance_charges', 12, 2)->nullable();

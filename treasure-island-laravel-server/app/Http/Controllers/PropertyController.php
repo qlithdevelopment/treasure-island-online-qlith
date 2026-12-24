@@ -463,6 +463,7 @@ class PropertyController extends Controller
 
             // Pricing
             'listing_price' => "$required|numeric|min:0",
+            'to_price' => "$nullable|numeric|min:0|gte:listing_price",
             'price_type' => [
                 $partial ? 'sometimes' : 'required',
                 'string',

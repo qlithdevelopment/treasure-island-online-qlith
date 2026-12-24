@@ -105,6 +105,7 @@ const initialFormState = {
   list_description: [],
 
   listing_price: "",
+  to_price: "",
   price: "",
   price_type: "",
   is_negotiable: false,
@@ -282,6 +283,7 @@ export default function AdminProperties() {
         : [],
 
       listing_price: cleanPrice,
+      to_price: prop.to_price ?? "",
       price: prop.price || "",
       price_type: prop.price_type || prop.pricePrefix || "",
       is_negotiable: Boolean(prop.is_negotiable),
@@ -1007,6 +1009,17 @@ export default function AdminProperties() {
       if (!formData.listing_price || Number(formData.listing_price) <= 0) {
         errors.listing_price = "Please fill this field";
       }
+      if (formData.to_price !== "" && formData.to_price !== null) {
+        if (Number(formData.to_price) < 0) {
+          errors.to_price = "To price cannot be negative";
+        } else if (
+          formData.listing_price &&
+          Number(formData.to_price) < Number(formData.listing_price)
+        ) {
+          errors.to_price =
+            "To price must be greater than or equal to listing price";
+        }
+      }
       if (!formData.price_type) {
         errors.price_type = "Please select price type";
       }
@@ -1094,6 +1107,17 @@ export default function AdminProperties() {
     if (!formData.price_type) {
       errors.price_type = "Please select price type";
     }
+    if (formData.to_price !== "" && formData.to_price !== null) {
+      if (Number(formData.to_price) < 0) {
+        errors.to_price = "To price cannot be negative";
+      } else if (
+        formData.listing_price &&
+        Number(formData.to_price) < Number(formData.listing_price)
+      ) {
+        errors.to_price =
+          "To price must be greater than or equal to listing price";
+      }
+    }
     if (!formData.property_area || Number(formData.property_area) <= 0) {
       errors.property_area = "Please fill this field";
     }
@@ -1143,6 +1167,7 @@ export default function AdminProperties() {
         errors.listing_type ||
         errors.category ||
         errors.listing_price ||
+        errors.to_price ||
         errors.price_type
       ) {
         setModalTab("basic");
@@ -1212,6 +1237,14 @@ export default function AdminProperties() {
           ? `${bathsNum} Baths`
           : "";
 
+    let numToPrice =
+      formData.to_price !== "" && formData.to_price !== null
+        ? Number(formData.to_price)
+        : null;
+    if (numToPrice !== null && numToPrice > 0 && numToPrice < 1000) {
+      numToPrice = numToPrice * 100000;
+    }
+
     const payload = {
       ...formData,
       list_description: Array.isArray(formData.list_description)
@@ -1223,6 +1256,7 @@ export default function AdminProperties() {
       isFeatured: Boolean(formData.is_featured),
       is_negotiable: Boolean(formData.is_negotiable),
       listing_price: numPrice,
+      to_price: numToPrice,
       price: formattedPrice,
       priceValue: numPrice,
       pricePrefix: formData.price_type || "Starting Price",
@@ -1549,14 +1583,7 @@ export default function AdminProperties() {
             <span>Add New Property</span>
           </button>
 
-          <Link
-            to="/properties"
-            target="_blank"
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all shadow-2xs whitespace-nowrap"
-          >
-            <ExternalLink size={13} className="text-[#F87907]" />
-            <span>User Site View</span>
-          </Link>
+         
         </div>
       </div>
 

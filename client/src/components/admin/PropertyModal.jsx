@@ -144,7 +144,11 @@ export default function PropertyModal({
               const isActive = modalTab === tab.id;
               const tabHasError =
                 (tab.id === "basic" &&
-                  Boolean(formErrors.title || formErrors.listing_price)) ||
+                  Boolean(
+                    formErrors.title ||
+                    formErrors.listing_price ||
+                    formErrors.to_price,
+                  )) ||
                 (tab.id === "specs" &&
                   Boolean(
                     formErrors.property_area ||
@@ -442,7 +446,7 @@ export default function PropertyModal({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Listing Price (in ₹) *
+                        Listing Price From (in ₹) *
                       </label>
                       <input
                         type="number"
@@ -463,7 +467,6 @@ export default function PropertyModal({
                         </p>
                       )}
                     </div>
-
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
                         Price Type *
@@ -488,6 +491,33 @@ export default function PropertyModal({
                       {formErrors.price_type && (
                         <p className="mt-1 text-xs font-semibold text-red-500">
                           {formErrors.price_type}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        To Price (in ₹){" "}
+                        <span className="text-slate-400 font-normal">
+                          (Optional)
+                        </span>
+                      </label>
+                      <input
+                        type="number"
+                        name="to_price"
+                        min="0"
+                        value={formData.to_price ?? ""}
+                        onChange={handleInputChange}
+                        placeholder="e.g. 9500000"
+                        className={`w-full px-3.5 py-2.5 rounded-xl border text-sm outline-hidden font-medium transition-all ${
+                          formErrors.to_price
+                            ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-200 bg-red-50/20"
+                            : "border-slate-200 focus:border-[#F87907]"
+                        }`}
+                      />
+                      {formErrors.to_price && (
+                        <p className="mt-1 text-xs font-semibold text-red-500">
+                          {formErrors.to_price}
                         </p>
                       )}
                     </div>

@@ -399,6 +399,12 @@ export const formatProperty = (item) => {
     pricePrefix: item.price_type || item.pricePrefix || "Starting Price",
     priceValue: numPrice,
     listing_price: numPrice > 0 ? numPrice : Number(item.listing_price) || 0,
+    to_price:
+      item.to_price !== undefined &&
+      item.to_price !== null &&
+      item.to_price !== ""
+        ? Number(item.to_price)
+        : "",
     price_type: item.price_type || "Total Price",
     is_negotiable: Boolean(item.is_negotiable),
     maintenance_charges: item.maintenance_charges,
@@ -686,6 +692,20 @@ async function prepareFormDataPayload(data, isUpdate = false) {
         type: blob.type || "image/jpeg",
       });
     }
+  }
+
+  if (
+    data.to_price !== undefined &&
+    data.to_price !== null &&
+    String(data.to_price).trim() !== "" &&
+    !isNaN(Number(data.to_price)) &&
+    Number(data.to_price) >= 0
+  ) {
+    let numToPrice = Number(data.to_price);
+    if (numToPrice > 0 && numToPrice < 1000) {
+      numToPrice = numToPrice * 100000;
+    }
+    fd.append("to_price", String(numToPrice));
   }
 
   const galleryList = Array.isArray(data.gallery_images)
