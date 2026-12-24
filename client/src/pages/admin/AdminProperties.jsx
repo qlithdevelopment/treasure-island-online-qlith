@@ -15,6 +15,7 @@ import {
   Pencil,
   IndianRupee,
   Trash2,
+  ChevronDown,
 } from "lucide-react";
 import {
   useQuery,
@@ -202,18 +203,7 @@ export default function AdminProperties() {
     return Array.isArray(propertiesData) ? propertiesData : [];
   }, [propertiesData]);
 
-  const filteredProperties = useMemo(() => {
-    let list = rawProperties;
-    if (selectedType && selectedType !== "All") {
-      const targetType = selectedType.toLowerCase();
-      list = list.filter((p) => {
-        const pType = String(p.type || p.property_type || "").toLowerCase();
-        const pCat = String(p.category || "").toLowerCase();
-        return pType === targetType || pCat === targetType;
-      });
-    }
-    return list;
-  }, [rawProperties, selectedType]);
+  const filteredProperties = rawProperties;
 
   const totalItems =
     typeof propertiesData?.total === "number"
@@ -1500,68 +1490,73 @@ export default function AdminProperties() {
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-end gap-2">
-        <button
-          type="button"
-          onClick={handleOpenAddModal}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#F87907] via-[#F9770B] to-[#EA580C] hover:from-[#EA580C] hover:to-[#F87907] px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:shadow-md transition-all active:scale-98 cursor-pointer"
-        >
-          <Plus size={15} />
-          <span>Add New Property</span>
-        </button>
+    <div className="space-y-3">
+      <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center min-w-0">
+          <div className="relative flex-1 min-w-0 lg:max-w-md">
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+            <input
+              type="text"
+              placeholder="Search by title, locality, price, or slug..."
+              value={searchTerm}
+              onChange={handleSearchChange}
+              className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-9 pr-12 text-xs sm:text-sm font-medium focus:border-[#F87907] focus:bg-white focus:outline-hidden"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm("");
+                  setCurrentPage(1);
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                Clear
+              </button>
+            )}
+          </div>
 
-        <Link
-          to="/properties"
-          target="_blank"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all shadow-2xs"
-        >
-          <ExternalLink size={13} className="text-[#F87907]" />
-          <span>User Site View</span>
-        </Link>
-      </div>
-
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 max-w-md">
-          <Search
-            size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-          />
-          <input
-            type="text"
-            placeholder="Search by title, locality, price, or slug..."
-            value={searchTerm}
-            onChange={handleSearchChange}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-9 pr-8 text-xs sm:text-sm font-medium focus:border-[#F87907] focus:bg-white focus:outline-hidden"
-          />
-          {searchTerm && (
-            <button
-              onClick={() => {
-                setSearchTerm("");
-                setCurrentPage(1);
-              }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-slate-600 cursor-pointer"
+          <div className="relative shrink-0 sm:w-40">
+            <select
+              value={selectedType}
+              onChange={(e) => handleTypeChange(e.target.value)}
+              aria-label="Filter by property type"
+              className="h-9 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/50 pl-3.5 pr-9 text-xs sm:text-sm font-semibold text-slate-700 focus:border-[#F87907] focus:bg-white focus:outline-hidden transition-colors cursor-pointer"
             >
-              Clear
-            </button>
-          )}
+              {propertyTypes.map((type) => (
+                <option key={type} value={type}>
+                  {type === "All" ? "All Types" : type}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              size={15}
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {propertyTypes.map((type) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => handleTypeChange(type)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
-                selectedType === type
-                  ? "bg-[#F87907] text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              {type}
-            </button>
-          ))}
+        <div className="flex items-center justify-end gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleOpenAddModal}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F87907] via-[#F9770B] to-[#EA580C] hover:from-[#EA580C] hover:to-[#F87907] px-3.5 text-xs font-bold text-white shadow-sm hover:shadow-md transition-all active:scale-98 whitespace-nowrap cursor-pointer"
+          >
+            <Plus size={15} />
+            <span>Add New Property</span>
+          </button>
+
+          <Link
+            to="/properties"
+            target="_blank"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all shadow-2xs whitespace-nowrap"
+          >
+            <ExternalLink size={13} className="text-[#F87907]" />
+            <span>User Site View</span>
+          </Link>
         </div>
       </div>
 
