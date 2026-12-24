@@ -30,7 +30,7 @@ export default function AdminNavbar({ onToggleSidebar, onLogout }) {
   };
 
   return (
-    <header className="flex items-center justify-between border-b border-bg-light bg-bg px-4 sm:px-6 py-3.5 sm:py-4">
+    <header className="flex items-center justify-between border-b border-slate-200/70 bg-bg px-4 sm:px-6 md:h-[76px] py-3.5 sm:py-4">
       <div className="flex items-center gap-2.5 sm:gap-3">
         <button
           type="button"

@@ -8,9 +8,27 @@ import { useAuth } from "../context/AuthContext";
 
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("adminSidebarCollapsed") === "true";
+    } catch (err) {
+      void err;
+      return false;
+    }
+  });
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const navigate = useNavigate();
   const { logout } = useAuth();
+
+  const handleToggleCollapse = () => {
+    const next = !sidebarCollapsed;
+    setSidebarCollapsed(next);
+    try {
+      localStorage.setItem("adminSidebarCollapsed", String(next));
+    } catch (err) {
+      void err;
+    }
+  };
 
   const handleConfirmLogout = async () => {
     setShowLogoutConfirm(false);
@@ -25,11 +43,17 @@ export default function AdminLayout() {
     <div className="flex min-h-screen bg-bg-light text-text">
       <AdminSidebar
         isOpen={sidebarOpen}
+        isCollapsed={sidebarCollapsed}
+        onToggleCollapse={handleToggleCollapse}
         onClose={() => setSidebarOpen(false)}
         onLogout={() => setShowLogoutConfirm(true)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col md:pl-64">
+      <div
+        className={`flex min-w-0 flex-1 flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          sidebarCollapsed ? "md:pl-20" : "md:pl-64"
+        }`}
+      >
         <AdminNavbar
           onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
           onLogout={() => setShowLogoutConfirm(true)}

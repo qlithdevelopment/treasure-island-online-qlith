@@ -18,7 +18,6 @@ import PageHero from "../../components/common/PageHero";
 import PropertyCard from "../../components/common/PropertyCard";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { getProperties } from "../../services/propertyService";
-import { getAllProperties } from "../../utils/propertyStorage";
 import {
   oceanVilla,
   villa1,
@@ -59,6 +58,7 @@ export default function Properties() {
   const initialLocation = searchParams.get("location") || "";
 
   const [searchQuery, setSearchQuery] = useState(initialLocation);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialLocation);
   const [selectedType, setSelectedType] = useState("All");
   const [selectedPrice, setSelectedPrice] = useState("All");
   const [selectedBeds, setSelectedBeds] = useState("All");
@@ -67,6 +67,13 @@ export default function Properties() {
   const [showFilters, setShowFilters] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
   const [toastMessage, setToastMessage] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const handleCopyLink = async (prop) => {
     const shareUrl = `${window.location.origin}/property/${prop.slug || prop.id}`;
@@ -147,11 +154,23 @@ export default function Properties() {
     data,
     fetchNextPage,
     hasNextPage,
+    isFetching,
     isFetchingNextPage,
     isLoading,
   } = useInfiniteQuery({
-    queryKey: ["properties", "public_catalog"],
-    queryFn: ({ pageParam }) => getProperties({ page: pageParam, per_page: 10 }),
+    queryKey: [
+      "properties",
+      "public_catalog",
+      debouncedSearch,
+      selectedType,
+    ],
+    queryFn: ({ pageParam }) =>
+      getProperties({
+        page: pageParam,
+        per_page: 10,
+        search: debouncedSearch,
+        property_type: selectedType,
+      }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {
       const currentPage = Number(lastPage?.current_page) || 1;
@@ -172,25 +191,7 @@ export default function Properties() {
   }, [data, properties.length]);
 
   const filteredProperties = useMemo(() => {
-    let result = properties.length > 0 ? [...properties] : [...getAllProperties()];
-
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(
-        (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.location.toLowerCase().includes(q) ||
-          p.badges.some((b) => b.toLowerCase().includes(q)),
-      );
-    }
-
-    if (selectedType !== "All") {
-      const target = selectedType.toLowerCase();
-      result = result.filter((p) => {
-        const pt = String(p.type || p.property_type || "").toLowerCase();
-        return pt === target;
-      });
-    }
+    let result = [...properties];
 
     if (selectedPrice !== "All") {
       if (selectedPrice === "under-50l") {
@@ -238,27 +239,20 @@ export default function Properties() {
       result.sort((a, b) => b.beds - a.beds);
     } else if (sortBy === "bathrooms") {
       result.sort((a, b) => b.baths - a.baths);
-    } else {
-      result.sort((a, b) => a.id - b.id);
     }
 
     return result;
-  }, [
-    properties,
-    searchQuery,
-    selectedType,
-    selectedPrice,
-    selectedBeds,
-    selectedBaths,
-    sortBy,
-  ]);
+  }, [properties, selectedPrice, selectedBeds, selectedBaths, sortBy]);
 
-  const hasActiveFilters =
-    searchQuery !== "" ||
-    selectedType !== "All" ||
+  const hasClientFilters =
     selectedPrice !== "All" ||
     selectedBeds !== "All" ||
     selectedBaths !== "All";
+
+  const hasActiveFilters =
+    searchQuery.trim() !== "" ||
+    selectedType !== "All" ||
+    hasClientFilters;
 
   const observerTarget = useRef(null);
 
@@ -280,6 +274,7 @@ export default function Properties() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const displayedProperties = filteredProperties;
+  const isUpdatingResults = isFetching && !isFetchingNextPage;
 
   const handleLoadMore = () => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -289,6 +284,7 @@ export default function Properties() {
 
   const clearFilters = () => {
     setSearchQuery("");
+    setDebouncedSearch("");
     setSelectedType("All");
     setSelectedPrice("All");
     setSelectedBeds("All");
@@ -485,13 +481,16 @@ export default function Properties() {
       <section className="bg-slate-50/70 px-4 sm:px-8 lg:px-10 pt-10 pb-20 sm:pb-24">
         <div className="max-w-7xl mx-auto w-full">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-slate-200/80">
-            <div>
+            <div className="flex items-center flex-wrap gap-2">
               <span className="text-xl sm:text-2xl font-bold font-serif text-[#0F172A]">
-                Showing {filteredProperties.length} of {hasActiveFilters ? filteredProperties.length : totalCount} results
+                Showing {displayedProperties.length} of {hasClientFilters ? displayedProperties.length : totalCount} results
               </span>
-              <span className="text-xs sm:text-sm text-slate-500 ml-2">
+              <span className="text-xs sm:text-sm text-slate-500">
                 available in prime Odisha locations
               </span>
+              {isUpdatingResults && !isLoading && (
+                <Loader2 size={16} className="animate-spin text-[#F87907]" />
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -533,7 +532,7 @@ export default function Properties() {
                 </div>
               ))}
             </div>
-          ) : filteredProperties.length === 0 ? (
+          ) : displayedProperties.length === 0 ? (
             <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
               <Building2 className="w-12 h-12 text-slate-300 mx-auto mb-3" />
               <h3 className="text-lg font-bold text-slate-800">
@@ -613,9 +612,9 @@ export default function Properties() {
                 </div>
               )}
 
-              {!hasNextPage && filteredProperties.length > 0 && (
+              {!hasNextPage && displayedProperties.length > 0 && (
                 <div className="text-center pt-8 pb-4 text-xs font-semibold text-slate-400">
-                  You have viewed all {filteredProperties.length} properties
+                  You have viewed all {hasClientFilters ? displayedProperties.length : totalCount} properties
                 </div>
               )}
             </>

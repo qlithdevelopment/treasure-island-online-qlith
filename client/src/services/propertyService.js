@@ -475,6 +475,15 @@ export const getProperties = async (params = {}) => {
     if (!cleanParams.property_type || cleanParams.property_type === "All") {
       delete cleanParams.property_type;
     }
+    if (!cleanParams.listing_type || cleanParams.listing_type === "All") {
+      delete cleanParams.listing_type;
+    }
+    if (!cleanParams.category || cleanParams.category === "All") {
+      delete cleanParams.category;
+    }
+    if (!cleanParams.listing_status || cleanParams.listing_status === "All") {
+      delete cleanParams.listing_status;
+    }
     if (!cleanParams.search || !String(cleanParams.search).trim()) {
       delete cleanParams.search;
     } else {
